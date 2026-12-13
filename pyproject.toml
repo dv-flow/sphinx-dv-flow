@@ -25,7 +25,7 @@ authors = [
 # extension is the point of it. It is deliberately NOT a dependency of the
 # `dv_flow.doc` import graph -- see tests/unit/test_no_sphinx_import.py.
 dependencies = [
-    "dv-flow-mgr>=1.21.0",
+    "dv-flow-mgr",
     "sphinx>=7",
 ]
 
