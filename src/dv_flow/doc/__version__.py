@@ -18,7 +18,7 @@ This module must stay importable on its own: the build backend reads
 ``sphinx``) exist. Import nothing.
 """
 
-VERSION = "0.0.1"
+VERSION = "0.2.0"
 SUFFIX = ""
 
 __version__ = VERSION + SUFFIX

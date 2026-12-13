@@ -2,9 +2,11 @@
 
 ivpm picks the dep-set to install in this order (``ivpm/project_ops.py``,
 ``_getDepSet``): the ``-d`` argument, then ``default-dep-set:``, then **the
-first dep-set in the file**. This project's first dep-set is ``use``, which is
-deliberately empty -- so without ``default-dep-set:`` the bare command installs
-nothing, *exits zero*, and creates no virtualenv.
+first dep-set in the file**. This project's first dep-set is ``use``, which was
+then empty -- so without ``default-dep-set:`` the bare command installed
+nothing, *exited zero*, and created no virtualenv. (``use`` now carries only
+what a downstream consumer needs, not pytest, so falling back to it is still
+wrong.)
 
 That is why this is a test. The command succeeds, so nothing downstream of it
 reports the real cause: CI failed two steps later with
@@ -37,7 +39,28 @@ def _package():
 
 
 def _dep_sets():
-    return {ds["name"]: (ds.get("deps") or []) for ds in _package()["dep-sets"]}
+    """Each dep-set's deps, including those it inherits through ``uses:``.
+
+    ``dev`` takes ``sphinx`` and ``sphinxcontrib-mermaid`` from ``use`` (the
+    set downstream projects select) rather than repeating them, and ivpm
+    installs a ``uses:`` parent's deps along with the set's own. Reading only
+    the literal ``deps:`` key would report them missing from ``dev``.
+    """
+    raw = {ds["name"]: ds for ds in _package()["dep-sets"]}
+
+    def resolve(name, seen=()):
+        assert name not in seen, "dep-set `uses:` cycle: %r" % (seen + (name,),)
+        ds = raw[name]
+        parents = ds.get("uses") or []
+        if isinstance(parents, str):
+            parents = [parents]
+        deps = []
+        for parent in parents:
+            assert parent in raw, "dep-set %r uses unknown %r" % (name, parent)
+            deps.extend(resolve(parent, seen + (name,)))
+        return deps + list(ds.get("deps") or [])
+
+    return {name: resolve(name) for name in raw}
 
 
 def test_the_default_dep_set_is_named_and_not_empty():

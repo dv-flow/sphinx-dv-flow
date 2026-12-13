@@ -5,7 +5,7 @@ package:
   #
   # With no `-d` and no `default-dep-set`, ivpm falls back to the FIRST dep-set
   # in this file (ivpm/project_ops.py, `_getDepSet`) -- which was `use`, and
-  # `use` is deliberately empty. The result was "Total packages: 0", a zero exit
+  # `use` was then empty. The result was "Total packages: 0", a zero exit
   # status, no `packages/python` virtualenv, and the next step failing with
   # `./packages/python/bin/pytest: No such file or directory` (exit 127).
   #
@@ -16,12 +16,14 @@ package:
   default-dep-set: dev
 
   dep-sets:
-  # Deliberately empty: this package's runtime requirements are declared in
-  # pyproject.toml, and duplicating them here would be a second copy to drift.
-  # It stays first in the file, so `default-dep-set` above is what keeps it from
-  # being chosen by accident.
+  # What a project that consumes this one with `dep-set: use` needs in order to
+  # build docs with the extension: Sphinx, and sphinxcontrib-mermaid, which the
+  # extension's diagrams render through but pyproject.toml lists only under the
+  # `docs` extra. `dev` inherits these through `uses: use` rather than listing
+  # them again. It stays first in the file, so `default-dep-set` above is what
+  # keeps it from being chosen by accident.
   - name: use
-    deps: 
+    deps:
     - name: sphinx
       src: pypi
     - name: sphinxcontrib-mermaid
